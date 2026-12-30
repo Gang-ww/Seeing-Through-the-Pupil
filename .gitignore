@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+.mypy_cache/
+
+runs/
+work_dirs/
+datasets/
+data/*.h5
+data/*.mat
+*.log
+
+weights/**/*.pth
+weights/**/*.pt

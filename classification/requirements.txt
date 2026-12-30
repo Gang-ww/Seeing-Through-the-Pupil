@@ -1,0 +1,10 @@
+# Install torch and torchvision from the official PyTorch selector so the
+# build matches the RTX 5090 driver/CUDA environment.  The remaining direct
+# dependency is intentionally small.
+numpy>=1.24
+Pillow>=9.5
+# torchvision.datasets.ImageNet uses scipy.io to parse the official devkit.
+scipy>=1.10
+# Mainstream ImageNet-1K RandAugment (rand-m9-mstd0.5-inc1) + pixel RandomErasing.
+timm>=0.9
+
