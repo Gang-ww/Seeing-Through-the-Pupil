@@ -41,7 +41,6 @@ Embedded in a single dual-scale gated MetaFormer block, the same operator instan
 - **Exact Polar Magnitude-Phase Decoupling**: Combines a super-elliptical $q$-Butterworth radial basis with a quadratic Bernstein three-band gain $M(u, v)$ and an odd-symmetric unit-modulus all-pass phase $e^{i\phi(u, v)}$, preserving unit modulus at arbitrary spatial resolutions without frequency-grid interpolation.
 - **Unified Across Pixel Fusion and Semantic Recognition**: One spectral block covers native-resolution multi-satellite pansharpening (`Pupil-Pan`), ImageNet-1K classification (`Pupil-N/T/S`), ADE20K segmentation, COCO detection and instance segmentation, and ImageNet-100 DINO self-supervised learning.
 - **Directly Observable Spectral Primitives**: Every predicted filter parameter carries an explicit physical meaning (cutoff scales, orientation, super-elliptical shape $p$, tail roll-off $q$, sub-band gains, and directional phase), enabling direct inspection of learned spectral behaviors across depth and tasks.
-- **Custom Triton Kernels**: Includes fused analytical pupil modulation and local window spectral operators in `classification/models/fused_ops.py` for high-throughput training and inference.
 
 ---
 
@@ -136,22 +135,6 @@ pip install -r requirements.txt
 ---
 
 ## Quickstart
-
-### Minimal Inference Example
-
-```python
-import sys, torch
-sys.path.insert(0, "classification")
-from models.butterflow import build_model
-
-model = build_model(variant="tiny").eval()
-ckpt = torch.load("weights/classification/pupil_t_in1k.pth", map_location="cpu", weights_only=False)
-state = ckpt.get("ema_model", ckpt.get("model", ckpt))
-model.load_state_dict(state, strict=True)
-
-with torch.inference_mode():
-    logits = model(torch.randn(1, 3, 224, 224))
-```
 
 ### 1. ImageNet-1K Classification & Ablations (`classification/`)
 
