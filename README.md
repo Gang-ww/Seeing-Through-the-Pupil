@@ -7,17 +7,22 @@
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.6%2B-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/Gang-ww/Seeing-Through-the-Pupil?label=Weights&color=2ea44f)](https://github.com/Gang-ww/Seeing-Through-the-Pupil/releases/tag/v1.0.0)
-[![Paper](https://img.shields.io/badge/IEEE_TPAMI-Preprint-00629B)](#citation)
 
 **Zhenggang Wang**, **Wu Wang**, **Liangjian Deng**, **Taixiang Jiang**, **Haibin Ling**
 
-[Highlights](#highlights) | [Model Zoo](#model-zoo--pretrained-weights) | [Installation](#installation) | [Quickstart](#quickstart) | [Citation](#citation)
+[Overview](#overview) | [Visualizations](#mechanistic-analysis--visualizations) | [Model Zoo](#model-zoo--pretrained-weights) | [Installation](#installation) | [Quickstart](#quickstart)
+
+<br/>
+
+<img src="assets/teaser.png" alt="Seeing Through the Pupil Overview" width="96%"/>
 
 </div>
 
 ---
 
-Official PyTorch implementation and pretrained weights for **Seeing Through the Pupil: Analytical Complex Filtering from Image Fusion to Visual Representation** (extending our ICML 2026 paper **ABFNet**).
+## Overview
+
+Official PyTorch implementation and pretrained weights for **Seeing Through the Pupil: Analytical Complex Filtering from Image Fusion to Visual Representation** (extending our preliminary conference paper **ABFNet**).
 
 **Pupil** is a continuous analytical complex filtering operator for spectral token mixing. Rather than applying spatial operators over spectrum bins or storing fixed-grid complex weight tables, a lightweight parameter generator predicts 12 physically interpretable parameters per channel to evaluate a closed-form complex transfer function directly on normalized frequency coordinates:
 
@@ -25,14 +30,38 @@ $$\mathcal{P}(u, v) = M(u, v)\,e^{i\phi(u, v)}, \qquad |e^{i\phi(u, v)}| \equiv 
 
 Embedded in a single dual-scale gated MetaFormer block, the same operator instantiates both native-resolution multi-satellite pansharpening (**Pupil-Pan**) and four-stage hierarchical visual backbones (**Pupil-N / T / S**) across supervised classification, dense segmentation and detection, and self-supervised representation learning.
 
----
+<p align="center">
+  <img src="assets/architecture.png" alt="Pupil Architecture" width="96%"/>
+  <br/>
+  <em>Unified analytical complex pupil operator, dual-scale gated spectral block, and hierarchical backbone instantiations.</em>
+</p>
 
-## Highlights
+### Key Properties
 
-- **Exact Polar Magnitude-Phase Decoupling**: Combines a super-elliptical $q$-Butterworth radial basis with a quadratic Bernstein three-band gain $M(u, v)$ and an odd-symmetric unit-modulus all-pass phase $e^{i\phi(u, v)}$, preserving unit modulus under arbitrary spatial resolutions without frequency-grid interpolation.
-- **Unified Across Pixel Fusion and Semantic Recognition**: One spectral block covers native-resolution multi-satellite pansharpening (`Pupil-Pan`), ImageNet-1K classification (`Pupil-N/T/S`), ADE20K segmentation, COCO detection/instance segmentation, and ImageNet-100 DINO self-supervised learning.
+- **Exact Polar Magnitude-Phase Decoupling**: Combines a super-elliptical $q$-Butterworth radial basis with a quadratic Bernstein three-band gain $M(u, v)$ and an odd-symmetric unit-modulus all-pass phase $e^{i\phi(u, v)}$, preserving unit modulus at arbitrary spatial resolutions without frequency-grid interpolation.
+- **Unified Across Pixel Fusion and Semantic Recognition**: One spectral block covers native-resolution multi-satellite pansharpening (`Pupil-Pan`), ImageNet-1K classification (`Pupil-N/T/S`), ADE20K segmentation, COCO detection and instance segmentation, and ImageNet-100 DINO self-supervised learning.
 - **Directly Observable Spectral Primitives**: Every predicted filter parameter carries an explicit physical meaning (cutoff scales, orientation, super-elliptical shape $p$, tail roll-off $q$, sub-band gains, and directional phase), enabling direct inspection of learned spectral behaviors across depth and tasks.
 - **Custom Triton Kernels**: Includes fused analytical pupil modulation and local window spectral operators in `classification/models/fused_ops.py` for high-throughput training and inference.
+
+---
+
+## Mechanistic Analysis & Visualizations
+
+### Cross-Resolution Magnitude-Phase Stability
+
+Unlike discrete frequency-table backbones whose bilinear real/imaginary interpolation contracts unit-modulus phase vectors under resolution shifts, continuous evaluation of $\mathcal{P}(u, v)$ preserves exact polar decoupling from $192\times 192$ to $512\times 512$ without fine-tuning:
+
+<p align="center">
+  <img src="assets/cross_resolution.png" alt="Cross-Resolution Transfer Audit" width="94%"/>
+</p>
+
+### Global Effective Receptive Field & Anti-Over-Smoothing Frontier
+
+Evaluated at $672\times 672$ (ERF) and $224\times 224$ ($\Delta\log\mathrm{Amp}$) across ten pretrained vision backbones without fine-tuning, **Pupil-T** achieves broad, uniform corner-to-corner global reach while mitigating deep low-pass over-smoothing:
+
+<p align="center">
+  <img src="assets/erf_pareto.png" alt="ERF Density and Anti-Over-Smoothing Pareto Frontier" width="96%"/>
+</p>
 
 ---
 
@@ -40,6 +69,7 @@ Embedded in a single dual-scale gated MetaFormer block, the same operator instan
 
 ```text
 Seeing-Through-the-Pupil/
+├── assets/            # Overview, architecture, and mechanistic analysis figures
 ├── classification/    # Pupil-N/T/S backbones, ImageNet-1K training, component & branch ablations, ERF/resolution eval
 ├── downstream/        # ADE20K (Semantic FPN, UPerNet) & COCO 2017 (Mask R-CNN 1x / 3x MS) configs and backbone wrapper
 ├── ssl_dino/          # Controlled ImageNet-100 two-view DINO pretraining & k-NN / linear probe evaluation
@@ -176,26 +206,6 @@ python train_GF/training.py --variant full
 ```
 
 ---
-
-## Citation
-
-If you find this codebase or pretrained models useful in your research, please consider citing:
-
-```bibtex
-@article{wang2026pupil,
-  title   = {Seeing Through the Pupil: Analytical Complex Filtering from Image Fusion to Visual Representation},
-  author  = {Wang, Zhenggang and Wang, Wu and Deng, Liangjian and Jiang, Taixiang and Ling, Haibin},
-  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence (TPAMI)},
-  year    = {2026}
-}
-
-@inproceedings{wang2026abfnet,
-  title     = {{Butterworth} as Attention: Anisotropic Spectral Gating for Pansharpening},
-  author    = {Wang, Zhenggang and Wang, Wu and Liang, Huazhe and Jiang, Tai-Xiang},
-  booktitle = {Proceedings of the International Conference on Machine Learning (ICML)},
-  year      = {2026}
-}
-```
 
 ## License
 
